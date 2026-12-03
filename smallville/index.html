@@ -49,7 +49,7 @@
               <br>IR
             </div>
             <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Isabella_Rodriguez"></span>
+              <span style="font-size:1.5em" id="quick_emoji-Isabella_Rodriguez">👋</span>
             </div>
           </div>
         </a>
@@ -62,7 +62,7 @@
               <br>KM
             </div>
             <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Klaus_Mueller"></span>
+              <span style="font-size:1.5em" id="quick_emoji-Klaus_Mueller">🚶‍♀</span>
             </div>
           </div>
         </a>
@@ -75,7 +75,7 @@
               <br>ML
             </div>
             <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Maria_Lopez"></span>
+              <span style="font-size:1.5em" id="quick_emoji-Maria_Lopez">😴</span>
             </div>
           </div>
         </a>
@@ -94,9 +94,9 @@
         </div>
         <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
           <h2 id="name__Isabella_Rodriguez" style="margin-bottom:0.8em; font-size:1.85em;">Isabella Rodriguez</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Isabella_Rodriguez"></span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Isabella_Rodriguez"></span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Isabella_Rodriguez"></span></p>
+          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Isabella_Rodriguez">serving customers at the cafe counter (greeting customers)</span></p>
+          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Isabella_Rodriguez">the Ville:Hobbs Cafe:cafe:cafe customer seating</span></p>
+          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Isabella_Rodriguez"><em>None at the moment</em></span></p>
         </div>
       </div>
       <div class="media" id="on_screen_det_content-Klaus_Mueller" style="background-color:#EEEEEE; padding:1em; padding-left:3.5em; padding-right:2em; border-radius:10px; display: none;">
@@ -105,9 +105,9 @@
         </div>
         <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
           <h2 id="name__Klaus_Mueller" style="margin-bottom:0.8em; font-size:1.85em;">Klaus Mueller</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Klaus_Mueller"></span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Klaus_Mueller"></span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Klaus_Mueller"></span></p>
+          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Klaus_Mueller">going to the library at Oak Hill College to work on his research paper (walking to the library)</span></p>
+          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Klaus_Mueller">the Ville:Oak Hill College:library:library sofa</span></p>
+          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Klaus_Mueller"><em>None at the moment</em></span></p>
         </div>
       </div>
       <div class="media" id="on_screen_det_content-Maria_Lopez" style="background-color:#EEEEEE; padding:1em; padding-left:3.5em; padding-right:2em; border-radius:10px; display: none;">
@@ -116,9 +116,9 @@
         </div>
         <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
           <h2 id="name__Maria_Lopez" style="margin-bottom:0.8em; font-size:1.85em;">Maria Lopez</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Maria_Lopez"></span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Maria_Lopez"></span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Maria_Lopez"></span></p>
+          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Maria_Lopez">sleeping</span></p>
+          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Maria_Lopez">the Ville:Dorm for Oak Hill College:Maria Lopez's room:bed</span></p>
+          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Maria_Lopez"><em>None at the moment</em></span></p>
         </div>
       </div>
   </div>
@@ -129,6 +129,12 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
+<script>
+// 静态回放专用：走到窗口末尾时回到首步循环，避免停在最后一帧后整页静止
+window.replay_loop = { first: 2880, time: 1676246400000 };
+// 起始表情：让第一次出现较晚的角色也有气泡文字
+window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: 🚶‍♀", "Maria_Lopez": "ML: 😴"};
+</script>
 
 
 <script type="text/javascript">
@@ -422,6 +428,10 @@
 	                                   padding: { x: 8, y: 8}, 
 	                                   border:"solid",
 	                                   borderRadius:"10px"}).setDepth(3);
+	    // 静态回放：给起始步还没有记录的角色一个初始气泡文字
+	    if (window.replay_init && window.replay_init[persona_name] !== undefined) {
+	      pronunciatios[persona_name].setText(window.replay_init[persona_name]);
+	    }
 	  }
 
 	  // Create the player's walking animations from the texture atlas. These are
@@ -459,24 +469,38 @@
 		    frameRate: 4,
 		    repeat: -1 });
 	  }
+
+	  // 每个角色的移动目标先初始化到出生点。存档是按“有变化才记录”写的，
+	  // 某些步里根本没有某个角色的记录；若不初始化，movement_target[...]
+	  // 就是 undefined，update 抛异常后整个场景会停住（时钟、按钮、方向键全失效）。
+	  for (let i=0; i<Object.keys(personas).length; i++) {
+	    let persona_name = Object.keys(personas)[i];
+	    movement_target[persona_name] = [personas[persona_name].body.x,
+	                                     personas[persona_name].body.y];
+	  }
+
+	  // Play/Pause 只绑定一次。原来写在 update 里，场景暂停后 update 不再执行，
+	  // 按钮回调虽然还在，但每帧重绑没有意义，也容易被误认为失效。
+	  const scene_ref = this;
+	  if (play_button) play_button.onclick = function(){ scene_ref.scene.resume(); };
+	  if (pause_button) pause_button.onclick = function(){ scene_ref.scene.pause(); };
 	}
 
 
 	function update(time, delta) {
-		// *** SETUP PLAY AND PAUSE BUTTON *** 
-		let play_context = this;
-		function game_resume() {  
-			play_context.scene.resume();
-		}  
-		play_button.onclick = function(){
-			game_resume();
-		};
-		function game_pause() {  
-			play_context.scene.pause();
-		}  
-		pause_button.onclick = function(){
-			game_pause();
-		};
+	  // 回放窗口走完：静态页回首步循环播放，其余形态停在最后一帧
+	  if (!all_movement[step]) {
+	    if (window.replay_loop) {
+	      step = window.replay_loop.first;
+	      execute_count = execute_count_max;
+	      start_datetime = new Date(window.replay_loop.time);
+	      document.getElementById("game-time-content").innerHTML =
+	        start_datetime.toLocaleTimeString("en-US", datetime_options);
+	    } else {
+	      this.scene.pause();
+	      return;
+	    }
+	  }
 
 	  // *** MOVE CAMERA *** 
 	  // This is where we finish up the camera setting we started in the create() 
@@ -551,7 +575,7 @@
 	        document.getElementById("chat__"+curr_persona_name).innerHTML = chat_content;
     		}
 
-    		if (execute_count > 0) {
+    		if (execute_count > 0 && movement_target[curr_persona_name]) {
     			if (curr_persona.body.x < movement_target[curr_persona_name][0]) {
 	          curr_persona.body.x += movement_speed; 
 	          anims_direction = "r";
@@ -609,6 +633,7 @@
 		  for (let i=0; i<Object.keys(personas).length; i++) {
 	      let curr_persona_name = Object.keys(personas)[i]
 	      let curr_persona = personas[curr_persona_name];
+	      if (!movement_target[curr_persona_name]) continue;
 	      curr_persona.body.x = movement_target[curr_persona_name][0];
 	      curr_persona.body.y = movement_target[curr_persona_name][1];
 	    }
