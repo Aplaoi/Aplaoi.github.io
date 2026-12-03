@@ -32,9 +32,10 @@ jobs:
           cache: pnpm
 
       - name: 安装依赖
+        env:
+          CI: "true"
         run: |
-          corepack enable
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile --reporter=append-only
 
       - name: 构建文档
         env:
