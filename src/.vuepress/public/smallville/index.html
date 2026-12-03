@@ -18,7 +18,7 @@
 <body>
 <div class="sv-head">
   <h1>Smallville 小镇回放（静态版）</h1>
-  <p>斯坦福“生成式智能体”三个角色的已完成推理记录，回放窗口 2023-02-13 08:00–12:30，共 1621 个时间步（每步 10 秒）。</p>
+  <p>斯坦福“生成式智能体”3 个角色的已完成推理记录，回放窗口 2023-02-13 08:00–12:30，共 1621 个时间步（每步 10 秒）。</p>
   <p>页面完全静态，不连接模型接口，也不需要后端；数据来自项目存档 <code>July1_the_ville_isabella_maria_klaus-step-3-20</code>。返回 <a href="https://aplaoi.github.io/">博客首页</a>。</p>
 </div>
 <div class="sv-note">
@@ -131,7 +131,7 @@
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
 <script>
 // 静态回放专用：走到窗口末尾时回到首步循环，避免停在最后一帧后整页静止
-window.replay_loop = { first: 2880, time: 1676246400000 };
+window.replay_loop = { first: 2880, time: "2023-02-13T08:00:00" };
 // 起始表情：让第一次出现较晚的角色也有气泡文字
 window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: 🚶‍♀", "Maria_Lopez": "ML: 😴"};
 </script>
@@ -428,9 +428,13 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 	                                   padding: { x: 8, y: 8}, 
 	                                   border:"solid",
 	                                   borderRadius:"10px"}).setDepth(3);
-	    // 静态回放：给起始步还没有记录的角色一个初始气泡文字
-	    if (window.replay_init && window.replay_init[persona_name] !== undefined) {
-	      pronunciatios[persona_name].setText(window.replay_init[persona_name]);
+	  }
+
+	  // 静态回放：给起始步还没有记录的角色一个初始气泡文字
+	  for (let ri=0; ri<Object.keys(personas).length; ri++) {
+	    let ri_name = Object.keys(personas)[ri];
+	    if (window.replay_init && window.replay_init[ri_name] !== undefined) {
+	      pronunciatios[ri_name].setText(window.replay_init[ri_name]);
 	    }
 	  }
 
@@ -469,18 +473,15 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 		    frameRate: 4,
 		    repeat: -1 });
 	  }
-
-	  // 每个角色的移动目标先初始化到出生点。存档是按“有变化才记录”写的，
-	  // 某些步里根本没有某个角色的记录；若不初始化，movement_target[...]
-	  // 就是 undefined，update 抛异常后整个场景会停住（时钟、按钮、方向键全失效）。
-	  for (let i=0; i<Object.keys(personas).length; i++) {
-	    let persona_name = Object.keys(personas)[i];
-	    movement_target[persona_name] = [personas[persona_name].body.x,
-	                                     personas[persona_name].body.y];
+	  // 每个角色的移动目标先初始化到出生点：存档按“有变化才记录”写，
+	  // 某些步里没有某个角色的记录，未初始化时 movement_target[...] 为
+	  // undefined，update 抛异常会让时钟、按钮、方向键一起失效。
+	  for (let mi=0; mi<Object.keys(personas).length; mi++) {
+	    let mi_name = Object.keys(personas)[mi];
+	    movement_target[mi_name] = [personas[mi_name].body.x, personas[mi_name].body.y];
 	  }
 
-	  // Play/Pause 只绑定一次。原来写在 update 里，场景暂停后 update 不再执行，
-	  // 按钮回调虽然还在，但每帧重绑没有意义，也容易被误认为失效。
+	  // Play/Pause 只绑定一次；原来放在 update 里，暂停后不再执行
 	  const scene_ref = this;
 	  if (play_button) play_button.onclick = function(){ scene_ref.scene.resume(); };
 	  if (pause_button) pause_button.onclick = function(){ scene_ref.scene.pause(); };
@@ -488,7 +489,7 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 
 
 	function update(time, delta) {
-	  // 回放窗口走完：静态页回首步循环播放，其余形态停在最后一帧
+	  // 回放窗口走完：静态页回首步循环，其余形态停在最后一帧
 	  if (!all_movement[step]) {
 	    if (window.replay_loop) {
 	      step = window.replay_loop.first;
