@@ -15,6 +15,11 @@ export default navbar([
         text: "科研前沿",
         link: "/science/",
         icon: "flask",
+    },
+    {
+        text: "小镇演示",
+        icon: "person-walking",
+        link: "https://aplaoi.github.io/smallville/",
     }
 
     // "/demo/",
