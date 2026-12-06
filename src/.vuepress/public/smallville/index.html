@@ -680,13 +680,25 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 
 
 
-<script src="static/data/personas.js"></script>
-<script src="static/observatory/observatory.js"></script>
+<script src="static/data/personas.js?v=3"></script>
+<script src="static/observatory/observatory.js?v=3"></script>
+<script>
+(function () {
+  var el = document.getElementById("game-time-content");
+  if (!el) return;
+  function normalize() {
+    var text = el.textContent || "";
+    var cleaned = text.replace(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), /, "");
+    if (cleaned !== text) el.textContent = cleaned;
+  }
+  new MutationObserver(normalize).observe(el, { childList: true, subtree: true, characterData: true });
+})();
+</script>
 <script>
 (function () {
   var box = document.getElementById("game-container");
   box.innerHTML = '<p style="padding:2em;color:#9db4d6">正在加载静态回放数据…</p>';
-  fetch("static/data/movement.json")
+  fetch("static/data/movement.json?v=3")
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (data) { box.innerHTML = ""; window.start_replay(data); })
     .catch(function (e) {
