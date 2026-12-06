@@ -3,136 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smallville 静态回放 · Generative Agents</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+<title>Smallville · 静态观察台</title>
 <style>
-  body { background:#fff; }
-  .sv-head { max-width:1100px; margin:0 auto; padding:18px 16px 0; }
-  .sv-head h1 { font-size:22px; margin:0 0 6px; }
-  .sv-head p { color:#666; font-size:13px; margin:0 0 4px; }
-  .sv-head a { color:#2f6fdd; }
-  .sv-note { max-width:1100px; margin:10px auto 0; padding:10px 16px; background:#f5f7fa;
-             border-left:3px solid #9db8e8; color:#555; font-size:13px; }
+  html, body { margin:0; height:100%; background:#0b1020; overflow:hidden; }
+  .obs-chat-input-row { display:none !important; }
 </style>
+<link rel="stylesheet" href="static/observatory/observatory.css">
 </head>
 <body>
-<div class="sv-head">
-  <h1>Smallville 小镇回放（静态版）</h1>
-  <p>斯坦福“生成式智能体”3 个角色的已完成推理记录，回放窗口 2023-02-13 08:00–12:30，共 1621 个时间步（每步 10 秒）。</p>
-  <p>页面完全静态，不连接模型接口，也不需要后端；数据来自项目存档 <code>July1_the_ville_isabella_maria_klaus-step-3-20</code>。返回 <a href="https://aplaoi.github.io/">博客首页</a>。</p>
-</div>
-<div class="sv-note">
-  拖动地图请用方向键；点击下方头像可查看该角色当前动作、地点与对话。绿色高亮表示当前聚焦的角色。
-</div>
+<div id="obs-app" class="obs-app" data-sim-code="July1_the_ville_isabella_maria_klaus-step-3-20" data-step="2880"
+     data-mode="replay" data-state-url="" data-full-state-url="" data-chat-url="">
+  <header class="obs-topbar">
+    <div class="obs-brand">Smallville <span>· 静态观察台</span></div>
+    <span class="obs-pill blue" id="obs-status-pill"><i></i><b id="obs-status">回放模式</b></span>
+    <span class="obs-clock">
+      <b id="game-time-content">2023-02-13 08:00–12:30</b>
+      <small>Step <b id="obs-step">2880</b></small>
+    </span>
+    <span class="obs-spacer"></span>
+    <button id="play_button" type="button" class="obs-btn">▶ 播放</button>
+    <button id="pause_button" type="button" class="obs-btn">⏸ 暂停</button>
+    <a class="obs-btn primary" href="./">刷新</a>
+  </header>
 
-<div class="container-fluid" style="max-width:1250px;">
-  <div id="game-container" style="text-align:center"></div>
+  <main class="obs-stage">
+    <div id="game-container" class="obs-map"></div>
+    <div class="obs-map-shade"></div>
 
-  <div style="max-width:760px; margin:0 auto; margin-top:2em">
-    <div class="row">
-      <div class="col-md-8"><h3 style="margin:0 0 10px">当前时间</h3><h2><span id="game-time-content"></span></h2></div>
-      <div class="col-md-4" style="text-align:right; padding-top:4px;">
-        <button id="play_button" type="button" class="btn btn-default"><strong>Play</strong></button>
-        <button id="pause_button" type="button" class="btn btn-default"><strong>Pause</strong></button>
+    <aside class="obs-panel obs-left">
+      <div class="obs-panel-head">
+        <h3>小镇居民</h3>
+        <span class="obs-count">3 人</span>
+        <button class="obs-fold" data-fold="left" title="收起/展开居民列表" aria-label="收起或展开居民列表">‹</button>
       </div>
+      <input id="obs-search" class="obs-search" placeholder="搜索姓名或动作">
+      <div id="obs-agent-list" class="obs-scroll obs-agent-list">
+        <button class="obs-agent" data-persona="Isabella Rodriguez" data-persona-os="Isabella_Rodriguez">
+          <img src="static/assets/characters/profile/Isabella_Rodriguez.png" alt="Isabella Rodriguez" onerror="this.style.visibility='hidden'">
+          <span class="obs-agent-main">
+            <span class="obs-name">Isabella Rodriguez</span>
+            <span class="obs-action" id="current_action__Isabella_Rodriguez">等待回放数据…</span>
+          </span>
+          <span class="obs-badge" data-badge>在线</span>
+        </button>
+        <button class="obs-agent" data-persona="Klaus Mueller" data-persona-os="Klaus_Mueller">
+          <img src="static/assets/characters/profile/Klaus_Mueller.png" alt="Klaus Mueller" onerror="this.style.visibility='hidden'">
+          <span class="obs-agent-main">
+            <span class="obs-name">Klaus Mueller</span>
+            <span class="obs-action" id="current_action__Klaus_Mueller">等待回放数据…</span>
+          </span>
+          <span class="obs-badge" data-badge>在线</span>
+        </button>
+        <button class="obs-agent" data-persona="Maria Lopez" data-persona-os="Maria_Lopez">
+          <img src="static/assets/characters/profile/Maria_Lopez.png" alt="Maria Lopez" onerror="this.style.visibility='hidden'">
+          <span class="obs-agent-main">
+            <span class="obs-name">Maria Lopez</span>
+            <span class="obs-action" id="current_action__Maria_Lopez">等待回放数据…</span>
+          </span>
+          <span class="obs-badge" data-badge>在线</span>
+        </button>
+      </div>
+      <div class="obs-hint">点击地图角色或左侧列表查看档案</div>
+    </aside>
+
+    <aside class="obs-panel obs-right">
+      <div class="obs-panel-head">
+        <h3>事件流</h3>
+        <span class="obs-count" id="obs-event-count">0 条</span>
+        <button class="obs-fold" data-fold="right" title="收起/展开事件流" aria-label="收起或展开事件流">›</button>
+      </div>
+      <div id="obs-event-list" class="obs-scroll obs-event-list">
+        <div class="obs-empty">播放后显示存档中的动作与对话。</div>
+      </div>
+      <div class="obs-focus">
+        <div class="obs-k">当前焦点 · 自发事件</div>
+        <div class="obs-v" id="obs-focus-title">等待事件</div>
+        <div class="obs-d" id="obs-focus-detail">这里显示当前时间步的最新动作与地点。</div>
+      </div>
+    </aside>
+
+    <div class="obs-bottom">
+      <span class="obs-now" id="obs-now">2023-02-13 08:00–12:30</span>
+      <div class="obs-track"><div class="obs-fill" id="obs-progress"></div></div>
+      <span class="obs-step" id="obs-step-label">Step 2880</span>
     </div>
+  </main>
 
-    <hr>
-    <div class="row">
-      <div class="col-md-12" style="border:solid; padding:1.4em; border-radius:12px">
-        <div class="row">
-      <div class="col-md-2 col-sm-2" style="text-align:center; margin-bottom:0.8em;">
-        <a href="#" id="on_screen_det_trigger-Isabella_Rodriguez">
-          <div class="row" style="padding:0">
-            <div class="col-md-4" id="on_screen_det_trigger_container-Isabella_Rodriguez" style="text-align:center; padding:0; padding-top:0.3em">
-              <img src="static/assets/characters/profile/Isabella_Rodriguez.png" style="width:46px; padding:0;">
-              <br>IR
-            </div>
-            <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Isabella_Rodriguez">👋</span>
-            </div>
-          </div>
-        </a>
+  <aside id="obs-drawer" class="obs-drawer" aria-hidden="true">
+    <div class="obs-drawer-head">
+      <div>
+        <div class="obs-k">居民档案</div>
+        <div class="obs-drawer-name" id="obs-drawer-name">选择一位居民</div>
       </div>
-      <div class="col-md-2 col-sm-2" style="text-align:center; margin-bottom:0.8em;">
-        <a href="#" id="on_screen_det_trigger-Klaus_Mueller">
-          <div class="row" style="padding:0">
-            <div class="col-md-4" id="on_screen_det_trigger_container-Klaus_Mueller" style="text-align:center; padding:0; padding-top:0.3em">
-              <img src="static/assets/characters/profile/Klaus_Mueller.png" style="width:46px; padding:0;">
-              <br>KM
-            </div>
-            <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Klaus_Mueller">🚶‍♀</span>
-            </div>
-          </div>
-        </a>
-      </div>
-      <div class="col-md-2 col-sm-2" style="text-align:center; margin-bottom:0.8em;">
-        <a href="#" id="on_screen_det_trigger-Maria_Lopez">
-          <div class="row" style="padding:0">
-            <div class="col-md-4" id="on_screen_det_trigger_container-Maria_Lopez" style="text-align:center; padding:0; padding-top:0.3em">
-              <img src="static/assets/characters/profile/Maria_Lopez.png" style="width:46px; padding:0;">
-              <br>ML
-            </div>
-            <div class="col-md-8" style="padding-top:0.5em;">
-              <span style="font-size:1.5em" id="quick_emoji-Maria_Lopez">😴</span>
-            </div>
-          </div>
-        </a>
-      </div>
-        </div>
-      </div>
+      <button id="obs-drawer-close" class="obs-close" aria-label="关闭">×</button>
     </div>
-
-    <div class="media" id="on_screen_det_content-init" style="background-color:#EEEEEE; padding:1em; margin-top:14px; border-radius:10px;">
-      <div class="media-left media-middle"><em>点击一个角色头像，查看它此刻在做什么。</em></div>
+    <div id="obs-drawer-body" class="obs-drawer-body">
+      <div class="obs-empty">点击地图上的角色或左侧列表查看状态。</div>
     </div>
+  </aside>
 
-      <div class="media" id="on_screen_det_content-Isabella_Rodriguez" style="background-color:#EEEEEE; padding:1em; padding-left:3.5em; padding-right:2em; border-radius:10px; display: none;">
-        <div class="media-left media-middle">
-          <img src="static/assets/characters/profile/Isabella_Rodriguez.png" style="width:5em">
-        </div>
-        <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
-          <h2 id="name__Isabella_Rodriguez" style="margin-bottom:0.8em; font-size:1.85em;">Isabella Rodriguez</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Isabella_Rodriguez">serving customers at the cafe counter (greeting customers)</span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Isabella_Rodriguez">the Ville:Hobbs Cafe:cafe:cafe customer seating</span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Isabella_Rodriguez"><em>None at the moment</em></span></p>
-        </div>
-      </div>
-      <div class="media" id="on_screen_det_content-Klaus_Mueller" style="background-color:#EEEEEE; padding:1em; padding-left:3.5em; padding-right:2em; border-radius:10px; display: none;">
-        <div class="media-left media-middle">
-          <img src="static/assets/characters/profile/Klaus_Mueller.png" style="width:5em">
-        </div>
-        <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
-          <h2 id="name__Klaus_Mueller" style="margin-bottom:0.8em; font-size:1.85em;">Klaus Mueller</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Klaus_Mueller">going to the library at Oak Hill College to work on his research paper (walking to the library)</span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Klaus_Mueller">the Ville:Oak Hill College:library:library sofa</span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Klaus_Mueller"><em>None at the moment</em></span></p>
-        </div>
-      </div>
-      <div class="media" id="on_screen_det_content-Maria_Lopez" style="background-color:#EEEEEE; padding:1em; padding-left:3.5em; padding-right:2em; border-radius:10px; display: none;">
-        <div class="media-left media-middle">
-          <img src="static/assets/characters/profile/Maria_Lopez.png" style="width:5em">
-        </div>
-        <div class="media-body" style='padding-left:3em; padding-top:0.5em; padding-bottom:1em'>
-          <h2 id="name__Maria_Lopez" style="margin-bottom:0.8em; font-size:1.85em;">Maria Lopez</h2>
-          <p style="font-size:1.2em"><strong>当前动作：</strong><br><span id="current_action__Maria_Lopez">sleeping</span></p>
-          <p style="font-size:1.2em"><strong>地点：</strong><br><span id="target_address__Maria_Lopez">the Ville:Dorm for Oak Hill College:Maria Lopez's room:bed</span></p>
-          <p style="font-size:1.2em"><strong>当前对话：</strong><br><span id="chat__Maria_Lopez"><em>None at the moment</em></span></p>
-        </div>
-      </div>
+  <div id="obs-live-store" class="obs-hidden">
+      <span id="target_address__Isabella_Rodriguez"></span><span id="chat__Isabella_Rodriguez"></span><span id="quick_emoji-Isabella_Rodriguez"></span>
+      <span id="target_address__Klaus_Mueller"></span><span id="chat__Klaus_Mueller"></span><span id="quick_emoji-Klaus_Mueller"></span>
+      <span id="target_address__Maria_Lopez"></span><span id="chat__Maria_Lopez"></span><span id="quick_emoji-Maria_Lopez"></span>
   </div>
-  <div style="height:60px"></div>
+  <div id="temp_focus" style="display:none"></div>
 </div>
 
-<div id="temp_focus" style="display:none"></div>
-
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.55.2/dist/phaser.js"></script>
 <script>
-// 静态回放专用：走到窗口末尾时回到首步循环，避免停在最后一帧后整页静止
 window.replay_loop = { first: 2880, time: "2023-02-13T08:00:00" };
-// 起始表情：让第一次出现较晚的角色也有气泡文字
 window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: 🚶‍♀", "Maria_Lopez": "ML: 😴"};
 </script>
 
@@ -418,6 +398,10 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 
 	    // Here, we are creating the persona and its pronunciatio sprites.
 	    personas[persona_name] = new_sprite;
+	    new_sprite.setInteractive({ useHandCursor: true });
+	    new_sprite.on("pointerdown", function () {
+	      if (window.SmallvilleOverlay) window.SmallvilleOverlay.openAgent(persona_name.replace(/_/g, " "));
+	    });
 	    speech_bubbles[persona_name] = this.add.image(new_sprite.body.x - 0, 
 	    																						  new_sprite.body.y - 30,
 	    																						  'speech_bubble').setDepth(3);
@@ -575,10 +559,15 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 	        pronunciatios[curr_persona_name].setText(initials + ": " + pronunciatio_content);
 
 	        // Updating the status of each personas 
-	        document.getElementById("quick_emoji-"+curr_persona_name).innerHTML = pronunciatio_content;
+	        let quickEmoji = document.getElementById("quick_emoji-"+curr_persona_name);
+	        if (quickEmoji) quickEmoji.innerHTML = pronunciatio_content;
 	        document.getElementById("current_action__"+curr_persona_name).innerHTML = description_content.split("@")[0];
 	        document.getElementById("target_address__"+curr_persona_name).innerHTML = description_content.split("@")[1];
 	        document.getElementById("chat__"+curr_persona_name).innerHTML = chat_content;
+	        if (window.SmallvilleOverlay && window.SmallvilleOverlay.onFrame && window._obsLastStep !== step) {
+	          window._obsLastStep = step;
+	          window.SmallvilleOverlay.onFrame({step: step, time: start_datetime.toLocaleString("en-US", {month:"long", day:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit", hour12:false}), personas: all_movement[step]});
+	        }
     		}
 
     		if (execute_count > 0 && movement_target[curr_persona_name]) {
@@ -695,53 +684,19 @@ window.replay_init = {"Isabella_Rodriguez": "IR: 👋", "Klaus_Mueller": "KM: �
 
 
 
+<script src="static/data/personas.js"></script>
+<script src="static/observatory/observatory.js"></script>
 <script>
-// 数据与页面分离：1621 步的移动记录放在 static/data/movement.json，
-// 先取数据再启动 Phaser；这样 HTML 只有几十 KB，数据可单独缓存、替换。
 (function () {
   var box = document.getElementById("game-container");
-  box.innerHTML = '<p style="padding:2em;color:#666">正在载入回放数据…</p>';
+  box.innerHTML = '<p style="padding:2em;color:#9db4d6">正在加载静态回放数据…</p>';
   fetch("static/data/movement.json")
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (data) { box.innerHTML = ""; window.start_replay(data); })
     .catch(function (e) {
-      box.innerHTML = '<p style="padding:2em;color:#b00">回放数据加载失败：' + e.message +
-        '（请通过 http 打开；直接双击本地文件会被浏览器的同源策略拦住）</p>';
+      box.innerHTML = '<p style="padding:2em;color:#ff8a8a">回放数据加载失败：' + e.message + '</p>';
     });
 })();
-</script>
-<script>
-
-    $('#on_screen_det_trigger-Isabella_Rodriguez').click(function() {
-      $('#on_screen_det_content-init').hide();
-      $('[id^="on_screen_det_content-"]').hide();
-      $('[id^="on_screen_det_trigger-"]').css('font-weight', '400');
-      $('[id^="on_screen_det_trigger_container-"]').css({'background-color': 'white', 'border-radius': '10px'});
-      $('#on_screen_det_trigger-Isabella_Rodriguez').css('font-weight', '900');
-      $('#on_screen_det_trigger_container-Isabella_Rodriguez').css({'background-color': '#ABFF84', 'border-radius': '10px'});
-      $('#on_screen_det_content-Isabella_Rodriguez').show();
-      document.getElementById("temp_focus").innerHTML = "Isabella_Rodriguez";
-    });
-    $('#on_screen_det_trigger-Klaus_Mueller').click(function() {
-      $('#on_screen_det_content-init').hide();
-      $('[id^="on_screen_det_content-"]').hide();
-      $('[id^="on_screen_det_trigger-"]').css('font-weight', '400');
-      $('[id^="on_screen_det_trigger_container-"]').css({'background-color': 'white', 'border-radius': '10px'});
-      $('#on_screen_det_trigger-Klaus_Mueller').css('font-weight', '900');
-      $('#on_screen_det_trigger_container-Klaus_Mueller').css({'background-color': '#ABFF84', 'border-radius': '10px'});
-      $('#on_screen_det_content-Klaus_Mueller').show();
-      document.getElementById("temp_focus").innerHTML = "Klaus_Mueller";
-    });
-    $('#on_screen_det_trigger-Maria_Lopez').click(function() {
-      $('#on_screen_det_content-init').hide();
-      $('[id^="on_screen_det_content-"]').hide();
-      $('[id^="on_screen_det_trigger-"]').css('font-weight', '400');
-      $('[id^="on_screen_det_trigger_container-"]').css({'background-color': 'white', 'border-radius': '10px'});
-      $('#on_screen_det_trigger-Maria_Lopez').css('font-weight', '900');
-      $('#on_screen_det_trigger_container-Maria_Lopez').css({'background-color': '#ABFF84', 'border-radius': '10px'});
-      $('#on_screen_det_content-Maria_Lopez').show();
-      document.getElementById("temp_focus").innerHTML = "Maria_Lopez";
-    });
 </script>
 </body>
 </html>
