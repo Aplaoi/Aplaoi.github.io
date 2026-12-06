@@ -216,7 +216,6 @@ window.replay_init = {"Isabella_Rodriguez": "IR: ðŸ‘‹", "Klaus_Mueller": "KM: ðŸ
 
   let start_datetime =new Date(Date.parse("2023-02-13T08:00:00"));
   var datetime_options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
- 	document.getElementById("game-time-content").innerHTML = start_datetime.toLocaleTimeString("en-US", datetime_options);
  	
 
 	// ###########################################################################
@@ -484,8 +483,6 @@ window.replay_init = {"Isabella_Rodriguez": "IR: ðŸ‘‹", "Klaus_Mueller": "KM: ðŸ
 	      step = window.replay_loop.first;
 	      execute_count = execute_count_max;
 	      start_datetime = new Date(window.replay_loop.time);
-	      document.getElementById("game-time-content").innerHTML =
-	        start_datetime.toLocaleTimeString("en-US", datetime_options);
 	    } else {
 	      this.scene.pause();
 	      return;
@@ -636,7 +633,6 @@ window.replay_init = {"Isabella_Rodriguez": "IR: ðŸ‘‹", "Klaus_Mueller": "KM: ðŸ
 	    step = step + 1;
 
 	    start_datetime = new Date(start_datetime.getTime() + step_size);
- 			document.getElementById("game-time-content").innerHTML = start_datetime.toLocaleTimeString("en-US", datetime_options);
     }
 
 	  execute_count -= 1;
